@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Joint Medical · scroll preview</title>
+<style>
+@font-face{font-family:Manrope;src:url("fonts/Manrope-Light.ttf");font-weight:300}
+@font-face{font-family:Manrope;src:url("fonts/Manrope-Regular.ttf");font-weight:400}
+@font-face{font-family:Manrope;src:url("fonts/Manrope-Medium.ttf");font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#03040a;color:#f4f6fb;font-family:Manrope,sans-serif;overflow-x:hidden}
+html{scrollbar-width:none}
+body{height:1400vh}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#cell{z-index:0}
+#fig{z-index:1}
+.cat{position:fixed;inset:0;z-index:2;background:#02030a center/cover no-repeat;opacity:0;pointer-events:none}
+header{position:fixed;top:28px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center;font-size:14px;z-index:6}
+.logo{line-height:1.05;font-weight:500}
+nav{display:flex;gap:34px;color:rgba(244,246,251,.72)}
+nav .on{color:#fff;border-bottom:1px solid rgba(140,200,255,.9);padding-bottom:4px}
+.hero{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hero h1{font-size:118px;font-weight:300;line-height:.9;letter-spacing:-.03em;text-align:center;text-shadow:0 0 36px rgba(2,6,16,.55)}
+.hero .dot{color:#d5f4ff}
+.copy{position:fixed;left:80px;top:50%;transform:translateY(-50%);z-index:5;max-width:440px;pointer-events:none}
+.eyebrow{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:rgba(170,214,255,.9);margin-bottom:14px}
+.title{font-size:56px;font-weight:300;line-height:1.06}
+.sub{margin-top:18px;font-size:15px;font-weight:300;letter-spacing:.04em;color:rgba(244,246,251,.5)}
+.book{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.book h2{font-size:84px;font-weight:300;letter-spacing:-.02em;text-shadow:0 0 40px rgba(60,130,255,.35)}
+.book .btn{margin-top:34px;font-size:15px;padding:12px 26px;border-radius:999px;border:1px solid rgba(170,214,255,.45);color:#f4f6fb;letter-spacing:.04em}
+.num{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:7;font-size:15px;letter-spacing:.18em;color:rgba(186,224,255,.92)}
+.num b{font-weight:500;font-size:22px;letter-spacing:.08em;margin-right:12px}
+.kind{position:fixed;right:40px;bottom:32px;z-index:7;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,246,251,.42)}
+
+.page{position:fixed;inset:0;z-index:5;display:none;background:#02030a;overflow:hidden}
+.page.show{display:block}
+.page .bg{position:absolute;inset:0;background:radial-gradient(900px 600px at 78% 55%, rgba(60,120,220,.16), transparent 70%),radial-gradient(700px 500px at 20% 90%, rgba(120,80,220,.10), transparent 70%)}
+.page .stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 8% 20%, rgba(255,255,255,.7), transparent 60%),radial-gradient(1px 1px at 18% 70%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1.5px 1.5px at 32% 12%, rgba(255,255,255,.6), transparent 60%),radial-gradient(1px 1px at 44% 82%, rgba(255,255,255,.45), transparent 60%),radial-gradient(1px 1px at 57% 30%, rgba(255,255,255,.55), transparent 60%),radial-gradient(1.5px 1.5px at 66% 66%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 75% 18%, rgba(255,255,255,.6), transparent 60%),radial-gradient(1px 1px at 88% 76%, rgba(255,255,255,.5), transparent 60%),radial-gradient(1px 1px at 93% 40%, rgba(255,255,255,.45), transparent 60%),radial-gradient(1px 1px at 12% 44%, rgba(255,255,255,.4), transparent 60%),radial-gradient(1px 1px at 50% 55%, rgba(255,255,255,.35), transparent 60%),radial-gradient(1px 1px at 27% 35%, rgba(255,255,255,.4), transparent 60%)}
+.page .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:72px 72px}
+.page main{position:absolute;left:72px;right:72px;top:130px;z-index:2}
+.page .kicker{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:rgba(150,205,255,.85);margin-bottom:14px}
+.page h1{font-size:64px;font-weight:300;letter-spacing:-.02em;line-height:1.02}
+.page .lead{margin-top:14px;max-width:640px;font-size:18px;line-height:1.5;color:rgba(244,246,251,.72);font-weight:300}
+.page .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;margin-top:40px}
+.page .card{border-radius:22px;padding:30px 32px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));position:relative;overflow:hidden}
+.page .card.lead{box-shadow:0 0 80px rgba(70,150,255,.18) inset, 0 0 60px rgba(80,140,255,.12)}
+.page .card.lead:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-140px;top:-120px;background:radial-gradient(circle,rgba(90,190,255,.35),rgba(120,90,255,.12) 45%,transparent 70%)}
+.page .badge{display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(120,190,255,.16);color:#bfe0ff;margin-bottom:18px}
+.page h2{font-size:40px;font-weight:400;letter-spacing:-.01em}
+.page .sub2{margin-top:6px;font-size:18px;color:rgba(190,220,255,.85);font-weight:300}
+.page .card p{margin-top:18px;font-size:16px;line-height:1.55;color:rgba(244,246,251,.74);font-weight:300;max-width:560px;position:relative}
+.page .split{display:flex;gap:14px;margin-top:26px;position:relative}
+.page .pill{flex:1;padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.05);font-size:15px}
+.page .pill b{display:block;font-weight:500;margin-bottom:4px}
+.page .pill span{color:rgba(244,246,251,.6);font-size:13px;font-weight:300}
+.page .side h3{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,246,251,.55);font-weight:500;margin-bottom:14px}
+.page .item{padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.035);margin-bottom:12px}
+.page .item b{font-size:18px;font-weight:500}
+.page .item p{margin-top:6px;font-size:14px;line-height:1.45;color:rgba(244,246,251,.66);font-weight:300}
+.page .foot{position:absolute;left:72px;right:72px;bottom:34px;display:flex;gap:40px;font-size:14px;color:rgba(244,246,251,.62);z-index:2}
+.page .foot b{color:rgba(244,246,251,.9);font-weight:500;margin-right:8px}
+.page .pnum{position:absolute;left:50%;transform:translateX(-50%);top:78px;font-size:15px;letter-spacing:.18em;color:rgba(186,224,255,.92);z-index:5}
+.page .pnum b{font-weight:500;font-size:22px;letter-spacing:.08em;margin-right:12px}
+.page .ph3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.page .ph3 .item{padding:28px 28px;min-height:200px}
+.page .ph3 .item small{display:block;font-size:13px;letter-spacing:.16em;color:rgba(150,205,255,.8);margin-bottom:16px}
+.page .ph3 .item b{font-size:24px;font-weight:400}
+.page .ph3 .item p{font-size:15px;margin-top:12px}
+.page .ring{position:absolute;right:-180px;top:120px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,transparent 52%,rgba(90,180,255,.10) 60%,transparent 68%),radial-gradient(circle,rgba(70,130,255,.12),transparent 60%);z-index:1}
+nav span,nav a{cursor:pointer}
+nav a{color:inherit;text-decoration:none}
+nav .on{color:#fff;border-bottom:1px solid rgba(140,200,255,.9);padding-bottom:4px}
+.logo{cursor:pointer}
+body[data-view="tech"] .num,body[data-view="philosophy"] .num,body[data-view="tech"] .kind,body[data-view="philosophy"] .kind{display:none}
+
+@media (max-width: 760px) {
+  header{top:0;left:0;right:0;padding:14px 16px 22px;align-items:flex-start;gap:10px;background:linear-gradient(#02030a 62%,rgba(2,3,10,0))}
+  .logo{font-size:13px;flex:0 0 auto}
+  nav{gap:8px 12px;flex-wrap:wrap;justify-content:flex-end;font-size:11px;line-height:1.25;max-width:250px}
+  .hero h1{font-size:64px}
+  .copy{left:20px;right:20px;max-width:none;top:118px;transform:none}
+  .title{font-size:36px}
+  .book h2{font-size:42px;text-align:center;padding:0 16px}
+  .num{bottom:18px;font-size:12px;letter-spacing:.12em;white-space:nowrap}
+  .num b{font-size:16px}
+  .kind{display:none}
+  .page{overflow:auto;-webkit-overflow-scrolling:touch}
+  .page main{position:relative;left:auto;right:auto;top:auto;margin:132px 20px 0;padding-bottom:8px}
+  .page h1{font-size:36px}
+  .page .cols,.page .ph3{grid-template-columns:1fr;gap:14px;margin-top:22px}
+  .page .card{padding:22px 18px}
+  .page h2{font-size:32px}
+  .page .split{flex-direction:column}
+  .page .foot{position:relative;left:auto;right:auto;bottom:auto;margin:28px 20px 40px;flex-direction:column;gap:6px;font-size:12px}
+  .page .pnum{top:86px;font-size:12px;white-space:nowrap}
+  .cat{background-size:auto 52%;background-position:88% 100%;background-repeat:no-repeat}
+  .page .ph3 .item{min-height:0;padding:18px}
+}
+</style></head>
+<body>
+<canvas id="cell" aria-hidden="true"></canvas>
+<canvas id="fig" aria-hidden="true"></canvas>
+<div class="cat" id="c06" style="background-image:url(assets/bg06.png)"></div>
+<div class="cat" id="c07" style="background-image:url(assets/bg07.png)"></div>
+<div class="cat" id="c08" style="background-image:url(assets/bg08.png)"></div>
+<div class="cat" id="c09" style="background-image:url(assets/bg09.png)"></div>
+<header><div class="logo">Joint<br>Medical</div>
+<nav id="nav"><a data-v="philosophy">Company Philosophy</a><a data-v="tech">Information / Technology</a><a data-k="apps" data-v="apps">Applications</a><a data-v="contact">Contact</a></nav></header>
+<div class="hero" id="hero"><h1><span>Joint</span><br><span>Medical<span class="dot">.</span></span></h1></div>
+<div class="copy" id="copy"><div class="eyebrow" id="cey"></div><div class="title" id="cti"></div><div class="sub">Placeholder copy</div></div>
+<div class="book" id="book"><h2>Book your service</h2><div class="btn">Contact us &nbsp;↗</div></div>
+<div class="num" id="num"></div>
+<div class="kind">Scroll preview · not published</div>
+<script src="cell.js"></script>
+<script src="scene.js"></script>
+
+<div class="page" id="pg-tech">
+ <div class="bg"></div><div class="grid"></div><div class="stars"></div>
+ <div class="pnum"><b>01</b>INFORMATION / TECHNOLOGY</div>
+ <main>
+  <div class="kicker">Information / Technology</div>
+  <h1>Technology at the<br>cellular level.</h1>
+  <p class="lead">Placeholder introduction. Technical analysis and the doctor team sit alongside the technology.</p>
+  <div class="cols">
+   <div class="card lead">
+    <div class="badge">Lead technology</div>
+    <h2>MBST</h2>
+    <div class="sub2">Magnetic resonance therapy</div>
+    <p>A non-invasive therapy that uses the same physical principle as MRI, adapted for treatment. It works at the cellular level on degenerative conditions and injuries of the musculoskeletal system.</p>
+    <div class="split">
+     <div class="pill"><b>For patients</b><span>What the treatment is and who it is for</span></div>
+     <div class="pill"><b>For doctors</b><span>Technical analysis and clinical background</span></div>
+    </div>
+   </div>
+   <div class="side">
+    <h3>Similar technologies</h3>
+    <div class="item"><b>PEMF</b><p>Pulsed electromagnetic field therapy. Used for bone healing, and studied for joints and bone.</p></div>
+    <div class="item"><b>EMTT</b><p>Extracorporeal magnetotransduction therapy. A higher-energy form of pulsed magnetic stimulation.</p></div>
+    <div class="item"><b>Photobiomodulation</b><p>Light-based biophysical stimulation, compared in research with nuclear magnetic resonance therapy.</p></div>
+   </div>
+  </div>
+ </main>
+ <div class="foot">
+  <div><b>Treatment centres</b>SZ · DEPK · HK (LV) · SH · TP (ng)</div>
+  <div><b>For</b>National athletes · Health + prevention</div>
+ </div>
+</div>
+<div class="page" id="pg-philosophy">
+ <div class="bg"></div><div class="grid"></div><div class="stars"></div><div class="ring"></div>
+ <div class="pnum"><b>17</b>COMPANY PHILOSOPHY</div>
+ <main>
+  <div class="kicker">Company Philosophy</div>
+  <h1>Advanced, high-tech,<br>and warm.</h1>
+  <p class="lead">Placeholder copy. Joint Medical accompanies you from youth to old age, caring for every bone and muscle need, one-to-one.</p>
+  <div class="ph3">
+   <div class="item"><small>01</small><b>Advanced &amp; warm</b><p>High-tech care at the cellular level, delivered with warmth and attention.</p></div>
+   <div class="item"><small>02</small><b>Youth to old age</b><p>A companion through every stage of life, from youth to old age.</p></div>
+   <div class="item"><small>03</small><b>One-to-one care</b><p>All bone and muscle needs, with one-to-one service for life.</p></div>
+  </div>
+ </main>
+ <div class="foot">
+  <div><b>Treatment centres</b>SZ · DEPK · HK (LV) · SH · TP (ng)</div>
+  <div><b>For</b>National athletes · Health + prevention</div>
+ </div>
+</div>
+<script>
+(function(){
+  var views = { philosophy: 'pg-philosophy', tech: 'pg-tech' };
+  function current(){ var h = location.hash.replace('#',''); return h || new URLSearchParams(location.search).get('view') || 'apps'; }
+  function apply(){
+    var v = current();
+    Object.keys(views).forEach(function(k){ document.getElementById(views[k]).classList.toggle('show', k === v); });
+    document.body.dataset.view = v;
+    document.querySelectorAll('#nav a').forEach(function(a){ a.classList.toggle('on', a.dataset.v === v || (a.dataset.v === 'contact' && v === 'contact')); });
+    if (v === 'apps') { window.scrollTo(0, 0); }
+    if (v === 'contact') { window.scrollTo(0, document.body.scrollHeight); }
+    window.dispatchEvent(new Event('scroll'));
+  }
+  document.querySelectorAll('#nav a').forEach(function(a){
+    a.addEventListener('click', function(){ location.hash = a.dataset.v === 'apps' ? '' : '#' + a.dataset.v; if (a.dataset.v === 'apps') apply(); });
+  });
+  document.querySelector('.logo').addEventListener('click', function(){ location.hash = ''; apply(); });
+  window.addEventListener('hashchange', apply);
+  apply();
+})();
+</script>
+</body></html>
